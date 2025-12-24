@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar_cuentas - by: Hans Saldias</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .sherlock-card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        .table-responsive-sm td:first-child {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="sherlock-card">
+                <h1 class="text-center mb-4">
+                    <span class="text-primary">🔎</span><br> 
+                    Búsqueda de Cuentas 
+                    
+                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" 
+                            data-bs-toggle="modal" data-bs-target="#AyudaModal" 
+                            aria-label="Información de la búsqueda">
+                        <i class="bi bi-question-circle-fill"></i>
+                    </button>
+                    <small class="text-muted fs-5 d-block">(Creado por Hans Saldias)</small>
+                </h1>
+                <hr class="mb-4">
+                
+                <form id="searchForm" method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ error }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" id="submitBtn" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Buscar cuentas
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if results %}
+            <div class="mt-5">
+                <h3 class="mb-3 text-center">Resultados para: <span class="text-primary">**{{ form.cleaned_data.username }}**</span></h3>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col" class="text-nowrap">Sitio</th>
+                                <th scope="col" class="text-center">Estado</th>
+                                <th scope="col">URL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr class="{% if result.found %}table-success{% else %}table-danger{% endif %}">
+                                <td>{{ result.site }}</td>
+                                <td class="text-center">
+                                    {% if result.found %}
+                                        <span class="badge bg-success">✅ Encontrado</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">❌ No encontrado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-break">
+                                    <a href="{{ result.url }}" target="_blank" class="text-decoration-none text-dark">
+                                        {{ result.url }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="SearchWarningModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="SearchWarningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="SearchWarningModalLabel">⏳ Búsqueda en Curso</h5>
+                </div>
+            <div class="modal-body text-center">
+                <p class="lead">
+                    Estamos buscando la cuenta **en 100 sitios diferentes**.
+                </p>
+                <p>
+                    Esto puede tomar aproximadamente **1 minuto (60 segundos)**. La página se actualizará automáticamente al finalizar. Por favor, espere y no cierre esta ventana.
+                </p>
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <p class="text-muted small">Buscando con potencia</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="AyudaModal" tabindex="-1" aria-labelledby="AyudaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="AyudaModalLabel">❓ Sobre esta Búsqueda</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Esta herramienta funciona como una versión simplificada del famoso proyecto **Sherlock**.</p>
+                <ul>
+                    <li>**Cobertura:** La búsqueda se realiza contra **100 plataformas y redes sociales** predefinidas.</li>
+                    <li>**Tiempo de Espera:** La búsqueda es **síncrona** (una tras otra), por lo que puede tomar hasta **60 segundos** en completarse antes de mostrar los resultados.</li>
+                    <li>**Resultados:** Se mostrará si la URL del perfil existe o no en el sitio web consultado.</li>
+                    <li>**Puedes buscar como nombreapellido o nombrecompleto pero todo junto sin separación ni guión**</li>
+                    <li>**Contacto a clismanevil@gmail.com**</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Entendido</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const submitBtn = document.getElementById('submitBtn');
+        const searchForm = document.getElementById('searchForm');
+        
+        // Inicializa el modal de advertencia para poder mostrarlo
+        const warningModal = new bootstrap.Modal(document.getElementById('SearchWarningModal'));
+
+        submitBtn.addEventListener('click', function(event) {
+            // 1. Prevenir el envío automático del formulario
+            event.preventDefault();
+            
+            // 2. Ejecutar la validación de Bootstrap
+            if (searchForm.checkValidity()) {
+                // 3. Mostrar el modal de advertencia
+                warningModal.show();
+                
+                // 4. Después de un pequeño retraso (para asegurar que el modal se muestre),
+                //    enviar el formulario. Esto es clave para forzar la advertencia.
+                setTimeout(() => {
+                    searchForm.submit();
+                }, 200); // 200ms de retraso
+            } else {
+                // Si la validación falla (el campo está vacío), solo forzamos la validación visual
+                searchForm.classList.add('was-validated');
+            }
+        });
+    });
+</script>
+</body>
+</html>
